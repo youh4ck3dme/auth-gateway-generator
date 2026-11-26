@@ -11,10 +11,17 @@ npx serve .
 ## Testy
 
 ```bash
+npm test            # node --test "tests/**/*.test.js" (regression + paywall)
 node tests/regression.test.js
 ```
 
-Očakávaný výsledok: `10/10`.
+Testy nepotrebujú `npm install` ani žiadne Stripe kľúče; Stripe je v testoch vždy mock.
+
+## Platba a stiahnutie (server)
+
+`api/_lib/payment.js` (`verifyPaidSession`) a `api/_lib/download-gate.js` (`authorizeDownload`) sú server-only. ZIP sa vydá len pre dokončenú a zaplatenú Stripe Checkout Session na 49 EUR. Chýbajúca konfigurácia = 503 `not_configured` (fail-closed), nezaplatená session = 402 `payment_required`, zlé `session_id` = 400 `invalid_request`.
+
+Server env (Vercel, nikdy nie do klienta ani do repa): `STRIPE_SECRET_KEY` — odporúčaný je reštriktovaný kľúč `rk_…` iba s právom *Checkout Sessions: Read*.
 
 ## Next.js ZIP
 
